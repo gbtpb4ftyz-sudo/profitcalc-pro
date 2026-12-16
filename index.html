@@ -992,7 +992,24 @@ function initSettings(){
 
 initSettings();
 dashboard();
+function updateImportSelect() {
+    const select = document.getElementById("importSelect");
+    const calculations = JSON.parse(
+        localStorage.getItem("saved") || "[]"
+    );
 
+    select.innerHTML =
+        '<option value="">Kalkulation auswählen</option>';
+
+    calculations.forEach(calc => {
+        const option = document.createElement("option");
+        option.value = calc.id;
+        option.textContent = calc.name;
+        select.appendChild(option);
+    });
+}
+
+window.addEventListener("load", updateImportSelect);
 </script>
 <script>
 if ("serviceWorker" in navigator) {

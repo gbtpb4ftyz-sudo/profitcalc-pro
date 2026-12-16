@@ -806,7 +806,7 @@ function saveCalc(){
  else saved.push(entry);
 
  localStorage.setItem('profitcalc_data',JSON.stringify(saved));
-
+updateImportSelect();
  currentId=entry.id;
 
  alert('Kalkulation gespeichert.');

@@ -1008,7 +1008,33 @@ function updateImportSelect() {
         select.appendChild(option);
     });
 }
+function importCalculation() {
+    const select = document.getElementById("importSelect");
+    const calc = saved.find(x => x.id === select.value);
 
+    if (!calc || !calc.result) return;
+
+    const amount = prompt(
+        "Benötigte Menge in " + calc.result.unit,
+        "1"
+    );
+
+    if (amount === null) return;
+
+    const quantity = Number(amount.replace(",", "."));
+
+    if (!Number.isFinite(quantity) || quantity <= 0) {
+        alert("Bitte gültige Menge eingeben.");
+        return;
+    }
+
+    addCost(
+        calc.name + " (" + quantity + " " + calc.result.unit + ")",
+        quantity * calc.result.unitCost
+    );
+
+    select.value = "";
+}
 window.addEventListener("load", updateImportSelect);
 </script>
 <script>

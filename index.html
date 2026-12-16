@@ -1036,7 +1036,7 @@ function importCalculation() {
 
     select.value = "";
 }
- function exportPDF() {
+async function exportPDF() { 
     calculate();
 
     if (!lastResult) {

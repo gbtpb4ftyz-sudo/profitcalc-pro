@@ -1,1 +1,25 @@
 
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="110"
+        fill="#101b29"/>
+  <rect x="36" y="36" width="440" height="440"
+        rx="85" fill="#1c2b3c"/>
+  <g fill="#42d99a">
+    <rect x="245" y="310" width="48" height="100" rx="9"/>
+    <rect x="310" y="255" width="48" height="155" rx="9"/>
+    <rect x="375" y="195" width="48" height="215" rx="9"/>
+  </g>
+  <text x="75" y="300" fill="#ffffff"
+        font-family="Arial,sans-serif"
+        font-size="240" font-weight="bold">€</text>
+  <path d="M250 245 L315 180 L350 195 L420 115"
+        fill="none" stroke="#42d99a"
+        stroke-width="19" stroke-linecap="round"
+        stroke-linejoin="round"/>
+  <path d="M375 115 H420 V160"
+        fill="none" stroke="#42d99a"
+        stroke-width="19" stroke-linecap="round"
+        stroke-linejoin="round"/>
+</svg>
+

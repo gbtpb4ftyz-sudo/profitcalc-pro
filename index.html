@@ -291,7 +291,10 @@ nav span{
   <p class="notice">Alle Beträge für die gesamte Menge bzw. bei Maschinen pro Jahr.</p>
 
   <div id="costs"></div>
-
+<label>Kalkulation übernehmen</label>
+<select id="importSelect" onchange="importCalculation()">
+    <option value="">Kalkulation auswählen</option>
+</select>
   <button class="secondary" onclick="addCost()">
    + Kostenposition hinzufügen
   </button>

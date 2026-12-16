@@ -995,8 +995,7 @@ dashboard();
 function updateImportSelect() {
     const select = document.getElementById("importSelect");
     const calculations = JSON.parse(
-        localStorage.getItem("saved") || "[]"
-    );
+        localStorage.getItem("profitcalc_data") || "[]"
 
     select.innerHTML =
         '<option value="">Kalkulation auswählen</option>';

@@ -1,1 +1,993 @@
 
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101b29">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ProfitCalc Pro</title>
+
+<style>
+*{box-sizing:border-box}
+:root{
+ --bg:#101b29;
+ --card:#1c2b3c;
+ --green:#42d99a;
+ --muted:#a3b2c4;
+ --line:#344458;
+}
+body{
+ margin:0;
+ background:var(--bg);
+ color:white;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ padding:20px 16px 110px;
+}
+main{max-width:750px;margin:auto}
+h1{font-size:29px;margin:0}
+h2{font-size:21px}
+h3{margin-top:0}
+.subtitle{color:var(--muted);font-size:13px}
+.green{color:var(--green)}
+header{margin-bottom:26px}
+.card{
+ background:var(--card);
+ border:1px solid var(--line);
+ border-radius:17px;
+ padding:17px;
+ margin-bottom:14px;
+}
+.grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+.tile{
+ background:var(--card);
+ border:1px solid var(--line);
+ border-radius:16px;
+ padding:17px;
+ cursor:pointer;
+ min-height:130px;
+}
+.tile strong{display:block;margin:10px 0 5px}
+.tile small{color:var(--muted)}
+.emoji{font-size:27px}
+label{
+ display:block;
+ color:var(--muted);
+ font-size:13px;
+ margin:13px 0 6px;
+}
+input,select{
+ width:100%;
+ padding:12px;
+ background:#111e2d;
+ border:1px solid var(--line);
+ color:white;
+ border-radius:9px;
+ font-size:16px;
+ min-width:0;
+}
+button{
+ border:0;
+ border-radius:10px;
+ padding:13px;
+ font-size:15px;
+ font-weight:600;
+ cursor:pointer;
+}
+.primary{
+ background:var(--green);
+ color:#10251c;
+ width:100%;
+ margin-top:12px;
+}
+.secondary{
+ background:#304358;
+ color:white;
+ width:100%;
+ margin-top:10px;
+}
+.danger{
+ background:#60323b;
+ color:white;
+}
+.costrow{
+ display:grid;
+ grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 40px;
+ gap:7px;
+ margin:9px 0;
+}
+.costrow button{padding:5px}
+.resultline{
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+ padding:11px 0;
+ border-bottom:1px solid var(--line);
+ font-size:14px;
+}
+.bigprice{
+ font-size:34px;
+ color:var(--green);
+ font-weight:750;
+ margin:8px 0;
+}
+nav{
+ position:fixed;
+ bottom:0;
+ left:0;
+ right:0;
+ background:#152333;
+ border-top:1px solid var(--line);
+ display:flex;
+ justify-content:space-around;
+ padding:10px 5px calc(10px + env(safe-area-inset-bottom));
+}
+nav button{
+ background:transparent;
+ color:white;
+ font-size:12px;
+}
+nav span{
+ display:block;
+ font-size:23px;
+ margin-bottom:5px;
+}
+.hidden{display:none}
+.saveditem{margin-bottom:12px}
+.notice{color:var(--muted);font-size:12px;line-height:1.6}
+@media print{
+ nav,button,header,#home,#archive,#settings{display:none!important}
+ body,.card,input,select{
+  background:white!important;
+  color:black!important;
+ }
+ .green,.bigprice{color:black}
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<header>
+ <h1>ProfitCalc <span class="green">Pro</span></h1>
+ <p class="subtitle">Kosten verstehen. Gewinne erzielen.</p>
+</header>
+
+<section id="home">
+
+ <div class="card">
+  <small class="subtitle">Dein Kalkulationsmanager</small>
+  <h2 id="dashboardCount">0 Kalkulationen</h2>
+  <div class="subtitle">Alle Kosten und Preise im Überblick</div>
+ </div>
+
+ <h2>Neue Kalkulation</h2>
+
+ <div class="grid" id="modules"></div>
+
+</section>
+
+<section id="editor" class="hidden">
+
+ <button class="secondary" onclick="show('home')">
+  ← Zur Übersicht
+ </button>
+
+ <h2 id="editorTitle"></h2>
+
+ <div class="card">
+
+  <h3>Allgemeine Angaben</h3>
+
+  <label>Bezeichnung</label>
+  <input id="calcName" placeholder="z. B. Tajfun RCA 480">
+
+  <label>Kalkulationseinheit</label>
+  <select id="unit" onchange="calculate()">
+   <option value="Std.">Betriebsstunden</option>
+   <option value="Tag">Tage</option>
+   <option value="SRM">Schüttraummeter</option>
+   <option value="RM">Raummeter</option>
+   <option value="FM">Festmeter</option>
+   <option value="Stk.">Stück</option>
+   <option value="m²">Quadratmeter</option>
+   <option value="m³">Kubikmeter</option>
+   <option value="kg">Kilogramm</option>
+   <option value="Auftrag">Auftrag</option>
+  </select>
+
+  <label>Verkaufbare Menge / abrechenbare Einheiten</label>
+  <input id="quantity" type="number" min="0.01"
+   step="any" value="1" oninput="calculate()">
+
+ </div>
+
+ <div id="machineFields" class="card hidden">
+
+  <h3>Maschinenkosten pro Jahr</h3>
+
+  <label>Anschaffungspreis netto (€)</label>
+  <input id="purchase" type="number" min="0"
+   value="10000" oninput="calculate()">
+
+  <label>Restwert (€)</label>
+  <input id="residual" type="number" min="0"
+   value="2000" oninput="calculate()">
+
+  <label>Nutzungsdauer (Jahre)</label>
+  <input id="years" type="number" min="1"
+   value="10" oninput="calculate()">
+
+  <label>Kalkulatorischer Zinssatz (%)</label>
+  <input id="interest" type="number" min="0"
+   value="4" oninput="calculate()">
+
+  <label>Variable Kosten pro Einheit (€)</label>
+  <input id="variable" type="number" min="0"
+   value="0" oninput="calculate()">
+
+  <p class="notice">
+   Bei Maschinen beziehen sich Menge und weitere
+   Fixkosten auf ein Jahr. Variable Kosten werden
+   mit den abrechenbaren Einheiten multipliziert.
+  </p>
+
+ </div>
+
+ <div id="dryingFields" class="card hidden">
+
+  <h3>Trocknungsanlage</h3>
+
+  <label>Frischholzmenge (SRM)</label>
+  <input id="freshAmount" type="number" min="0"
+   value="30" oninput="dryingQuantity()">
+
+  <label>Frischholzkosten pro SRM (€)</label>
+  <input id="freshPrice" type="number" min="0"
+   value="0" oninput="calculate()">
+
+  <label>Mengenverlust (%)</label>
+  <input id="loss" type="number" min="0"
+   max="99" value="5" oninput="dryingQuantity()">
+
+  <label>Wärmeverbrauch (kWh)</label>
+  <input id="heat" type="number" min="0"
+   value="0" oninput="calculate()">
+
+  <label>Wärmepreis (€/kWh)</label>
+  <input id="heatPrice" type="number" min="0"
+   step="0.001" value="0" oninput="calculate()">
+
+  <label>Stromverbrauch (kWh)</label>
+  <input id="electricity" type="number" min="0"
+   value="0" oninput="calculate()">
+
+  <label>Strompreis (€/kWh)</label>
+  <input id="electricityPrice" type="number" min="0"
+   step="0.01" value="0.25" oninput="calculate()">
+
+  <label>Trocknungsdauer (Tage)</label>
+  <input id="dryDays" type="number" min="0"
+   value="0" oninput="calculate()">
+
+  <label>Anlagenkosten pro Tag (€)</label>
+  <input id="dryDaily" type="number" min="0"
+   value="0" oninput="calculate()">
+
+ </div>
+
+ <div class="card">
+
+  <h3>Kostenpositionen</h3>
+  <p class="notice">Alle Beträge für die gesamte Menge bzw. bei Maschinen pro Jahr.</p>
+
+  <div id="costs"></div>
+
+  <button class="secondary" onclick="addCost()">
+   + Kostenposition hinzufügen
+  </button>
+
+  <label>Eigene Arbeitszeit (Stunden)</label>
+  <input id="laborHours" type="number" min="0"
+   value="0" oninput="calculate()">
+
+  <label>Eigener Stundenlohn (€)</label>
+  <input id="laborRate" type="number" min="0"
+   value="25" oninput="calculate()">
+
+  <label>Risikozuschlag auf Kosten (%)</label>
+  <input id="risk" type="number" min="0"
+   value="0" oninput="calculate()">
+
+ </div>
+
+ <div class="card">
+
+  <h3>Preisgestaltung</h3>
+
+  <label>Gewünschte Gewinnmarge (%)</label>
+  <input id="margin" type="number" min="0"
+   max="99" value="25" oninput="calculate()">
+
+  <label>Mehrwertsteuer (%)</label>
+  <input id="vat" type="number" min="0"
+   value="19" oninput="calculate()">
+
+  <label>Eigener geplanter Nettoverkaufspreis je Einheit (€)</label>
+  <input id="marketPrice" type="number" min="0"
+   placeholder="Optional" oninput="calculate()">
+
+ </div>
+
+ <div class="card">
+
+  <h3>Kalkulationsergebnis</h3>
+
+  <div class="subtitle">Empfohlener Nettoverkaufspreis</div>
+  <div id="recommended" class="bigprice">0,00 €</div>
+
+  <div id="results"></div>
+
+  <p class="notice">
+   Der kalkulatorische Gewinn berücksichtigt die
+   eingegebenen Kosten einschließlich Eigenlohn.
+   Einkommensteuer ist nicht berücksichtigt.
+  </p>
+
+ </div>
+
+ <button class="primary" onclick="saveCalc()">
+  Kalkulation speichern
+ </button>
+
+ <button class="secondary" onclick="window.print()">
+  Drucken / als PDF sichern
+ </button>
+
+</section>
+
+<section id="archive" class="hidden">
+ <h2>Gespeicherte Kalkulationen</h2>
+ <div id="savedList"></div>
+</section>
+
+<section id="settings" class="hidden">
+
+ <h2>Einstellungen</h2>
+
+ <div class="card">
+
+  <h3>Standardwerte</h3>
+
+  <label>Eigener Stundenlohn (€)</label>
+  <input id="defaultLabor" type="number" min="0" value="25">
+
+  <label>Gewinnmarge (%)</label>
+  <input id="defaultMargin" type="number" min="0" max="99" value="25">
+
+  <label>Mehrwertsteuer (%)</label>
+  <input id="defaultVat" type="number" min="0" value="19">
+
+  <button class="primary" onclick="saveSettings()">
+   Einstellungen speichern
+  </button>
+
+ </div>
+
+ <div class="card">
+
+  <h3>Datensicherung</h3>
+
+  <p class="notice">
+   Deine Daten werden lokal auf diesem Gerät
+   gespeichert. Erstelle regelmäßig eine Sicherung.
+  </p>
+
+  <button class="secondary" onclick="backup()">
+   Datensicherung exportieren
+  </button>
+
+  <label>Datensicherung wiederherstellen</label>
+  <input type="file" accept=".json,application/json"
+   onchange="restore(event)">
+
+ </div>
+
+ <p class="subtitle">ProfitCalc Pro · Version 1.0</p>
+
+</section>
+
+</main>
+
+<nav>
+ <button onclick="show('home')">
+  <span>⌂</span>Start
+ </button>
+ <button onclick="show('archive')">
+  <span>▤</span>Gespeichert
+ </button>
+ <button onclick="show('settings')">
+  <span>⚙</span>Einstellungen
+ </button>
+</nav>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+const modules = [
+ {
+  id:'machine',
+  icon:'🚜',
+  name:'Maschinenvermietung',
+  desc:'Stunden- und Tagessätze',
+  unit:'Std.',
+  costs:['Wartung','Reparaturen','Versicherung','Unterbringung']
+ },
+ {
+  id:'wood',
+  icon:'🪵',
+  name:'Brennholz',
+  desc:'Herstellung und Verkauf',
+  unit:'SRM',
+  costs:['Rohholz','Transport','Sägen und Spalten','Diesel und Strom','Lagerung','Verpackung']
+ },
+ {
+  id:'drying',
+  icon:'🔥',
+  name:'Holztrocknung',
+  desc:'Biogaswärme und Trocknung',
+  unit:'SRM',
+  costs:['Be- und Entladung','Transport','Wartung','Sonstige Kosten']
+ },
+ {
+  id:'slabs',
+  icon:'🪚',
+  name:'Holzplatten',
+  desc:'Vom Stamm zur fertigen Platte',
+  unit:'Stk.',
+  costs:['Stammholz','Sägewerk','Transport','Trocknung','Hobeln und Schleifen','Verpackung']
+ },
+ {
+  id:'service',
+  icon:'🔧',
+  name:'Dienstleistungen',
+  desc:'Arbeit und Maschinen',
+  unit:'Std.',
+  costs:['Maschinenkosten','Material','Kraftstoff','Anfahrt']
+ },
+ {
+  id:'free',
+  icon:'🧮',
+  name:'Freie Kalkulation',
+  desc:'Individuelle Produkte',
+  unit:'Stk.',
+  costs:['Material','Transport','Sonstige Kosten']
+ }
+];
+
+function load(key,fallback){
+ try{
+  return JSON.parse(localStorage.getItem(key)) ?? fallback;
+ }catch(e){
+  return fallback;
+ }
+}
+
+let saved = load('profitcalc_data',[]);
+let settings = load('profitcalc_settings',{
+ labor:25,margin:25,vat:19
+});
+
+let currentType='free';
+let currentId=null;
+let lastResult=null;
+
+const fields=[
+ 'calcName','unit','quantity','purchase','residual',
+ 'years','interest','variable','freshAmount','freshPrice',
+ 'loss','heat','heatPrice','electricity','electricityPrice',
+ 'dryDays','dryDaily','laborHours','laborRate',
+ 'risk','margin','vat','marketPrice'
+];
+
+const money = n => Number(n).toLocaleString('de-DE',{
+ style:'currency',currency:'EUR'
+});
+
+const num = id => Math.max(0,Number($(id).value)||0);
+
+function escapeHtml(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+ }[c]));
+}
+
+function show(page){
+ ['home','editor','archive','settings'].forEach(id=>{
+  $(id).classList.toggle('hidden',id!==page);
+ });
+
+ if(page==='home') dashboard();
+ if(page==='archive') renderSaved();
+
+ window.scrollTo(0,0);
+}
+
+function dashboard(){
+ $('dashboardCount').textContent=
+  saved.length+' Kalkulationen';
+
+ $('modules').innerHTML=modules.map(m=>`
+  <div class="tile" onclick="newCalc('${m.id}')">
+   <span class="emoji">${m.icon}</span>
+   <strong>${m.name}</strong>
+   <small>${m.desc}</small>
+  </div>
+ `).join('');
+}
+
+function newCalc(type){
+ currentType=type;
+ currentId=null;
+
+ const m=modules.find(x=>x.id===type);
+
+ const defaults={
+  calcName:'',
+  unit:m.unit,
+  quantity:type==='machine'?100:1,
+  purchase:10000,
+  residual:2000,
+  years:10,
+  interest:4,
+  variable:0,
+  freshAmount:30,
+  freshPrice:0,
+  loss:5,
+  heat:0,
+  heatPrice:0,
+  electricity:0,
+  electricityPrice:0.25,
+  dryDays:0,
+  dryDaily:0,
+  laborHours:0,
+  laborRate:settings.labor,
+  risk:0,
+  margin:settings.margin,
+  vat:settings.vat,
+  marketPrice:''
+ };
+
+ fields.forEach(id=>$(id).value=defaults[id]);
+
+ $('costs').innerHTML='';
+
+ m.costs.forEach(name=>addCost(name,0));
+
+ configureEditor();
+
+ if(type==='drying') dryingQuantity();
+
+ calculate();
+ show('editor');
+}
+
+function configureEditor(){
+ const m=modules.find(x=>x.id===currentType);
+
+ $('editorTitle').textContent=m.name;
+
+ $('machineFields').classList.toggle(
+  'hidden',currentType!=='machine'
+ );
+
+ $('dryingFields').classList.toggle(
+  'hidden',currentType!=='drying'
+ );
+
+ $('quantity').readOnly=currentType==='drying';
+ $('unit').disabled=currentType==='drying';
+}
+
+function addCost(name='',amount=0){
+
+ const row=document.createElement('div');
+
+ row.className='costrow';
+
+ row.innerHTML=`
+  <input class="costname"
+   placeholder="Bezeichnung">
+  <input class="costamount" type="number"
+   min="0" step="any" placeholder="€">
+  <button class="danger">×</button>
+ `;
+
+ row.querySelector('.costname').value=name;
+ row.querySelector('.costamount').value=amount;
+
+ row.querySelector('.costamount').oninput=calculate;
+
+ row.querySelector('button').onclick=()=>{
+  row.remove();
+  calculate();
+ };
+
+ $('costs').appendChild(row);
+
+ calculate();
+}
+
+function getCosts(){
+ return [...document.querySelectorAll('.costrow')]
+ .map(row=>({
+  name:row.querySelector('.costname').value,
+  amount:Math.max(0,
+   Number(row.querySelector('.costamount').value)||0)
+ }));
+}
+
+function dryingQuantity(){
+ const loss=Math.min(99,num('loss'));
+
+ $('quantity').value=Number(
+  (num('freshAmount')*(1-loss/100)).toFixed(3)
+ );
+
+ calculate();
+}
+
+function calculate(){
+
+ const quantity=num('quantity');
+ const margin=num('margin');
+ const vat=num('vat');
+ const unit=$('unit').value;
+
+ let base=getCosts().reduce((s,c)=>s+c.amount,0);
+
+ const labor=num('laborHours')*num('laborRate');
+
+ base+=labor;
+
+ let depreciation=0;
+ let capital=0;
+ let dryingCost=0;
+
+ if(currentType==='machine'){
+
+  const purchase=num('purchase');
+  const residual=Math.min(purchase,num('residual'));
+
+  depreciation=(purchase-residual)/
+   Math.max(1,num('years'));
+
+  capital=(purchase+residual)/2*
+   num('interest')/100;
+
+  base+=depreciation+capital+
+   num('variable')*quantity;
+ }
+
+ if(currentType==='drying'){
+
+  dryingCost=
+   num('freshAmount')*num('freshPrice')+
+   num('heat')*num('heatPrice')+
+   num('electricity')*num('electricityPrice')+
+   num('dryDays')*num('dryDaily');
+
+  base+=dryingCost;
+ }
+
+ const riskCost=base*num('risk')/100;
+ const total=base+riskCost;
+
+ if(quantity<=0 || margin>=100){
+
+  $('recommended').textContent='Eingaben prüfen';
+
+  $('results').innerHTML=
+   '<p>Menge muss größer als 0 und die Marge kleiner als 100 % sein.</p>';
+
+  lastResult=null;
+  return;
+ }
+
+ const unitCost=total/quantity;
+ const price=unitCost/(1-margin/100);
+ const gross=price*(1+vat/100);
+ const revenue=price*quantity;
+ const profit=revenue-total;
+
+ lastResult={total,unitCost,price,gross,profit,quantity,unit};
+
+ $('recommended').textContent=money(price)+' / '+unit;
+
+ let rows=[
+  ['Eigene Arbeitskosten',money(labor)]
+ ];
+
+ if(currentType==='machine'){
+  rows.push(
+   ['Abschreibung pro Jahr',money(depreciation)],
+   ['Kalkulatorische Zinsen',money(capital)]
+  );
+ }
+
+ if(currentType==='drying'){
+  rows.push(['Holz, Energie und Anlage',money(dryingCost)]);
+ }
+
+ rows.push(
+  ['Risikozuschlag',money(riskCost)],
+  ['Gesamtkosten',money(total)],
+  ['Selbstkosten je '+unit,money(unitCost)],
+  ['Mindestpreis netto',money(unitCost)],
+  ['Empfohlener Bruttopreis',money(gross)],
+  ['Gewinn je '+unit,money(price-unitCost)],
+  ['Gesamtumsatz netto',money(revenue)],
+  ['Kalkulatorischer Gesamtgewinn',money(profit)]
+ );
+
+ if($('marketPrice').value!==''){
+
+  const actual=num('marketPrice');
+  const actualProfit=actual*quantity-total;
+
+  rows.push(
+   ['Geplanter Preis netto',money(actual)],
+   ['Gewinn beim geplanten Preis',money(actualProfit)],
+   ['Tatsächliche Marge',
+    actual>0?
+    ((actual-unitCost)/actual*100).toFixed(1)+' %':
+    'Nicht berechenbar']
+  );
+ }
+
+ $('results').innerHTML=rows.map(r=>`
+  <div class="resultline">
+   <span>${escapeHtml(r[0])}</span>
+   <strong>${escapeHtml(r[1])}</strong>
+  </div>
+ `).join('');
+}
+
+function saveCalc(){
+
+ calculate();
+
+ if(!lastResult){
+  alert('Bitte prüfe deine Eingaben.');
+  return;
+ }
+
+ const name=$('calcName').value.trim();
+
+ if(!name){
+  alert('Bitte gib eine Bezeichnung ein.');
+  return;
+ }
+
+ const data={};
+
+ fields.forEach(id=>data[id]=$(id).value);
+
+ const entry={
+  id:currentId||Date.now().toString(),
+  type:currentType,
+  name,
+  date:new Date().toISOString(),
+  fields:data,
+  costs:getCosts(),
+  result:lastResult
+ };
+
+ const index=saved.findIndex(x=>x.id===entry.id);
+
+ if(index>=0) saved[index]=entry;
+ else saved.push(entry);
+
+ localStorage.setItem('profitcalc_data',JSON.stringify(saved));
+
+ currentId=entry.id;
+
+ alert('Kalkulation gespeichert.');
+
+ show('archive');
+}
+
+function renderSaved(){
+
+ $('savedList').innerHTML='';
+
+ if(!saved.length){
+  $('savedList').innerHTML=
+   '<div class="card">Noch keine Kalkulationen gespeichert.</div>';
+  return;
+ }
+
+ [...saved].reverse().forEach(entry=>{
+
+  const card=document.createElement('div');
+
+  card.className='card saveditem';
+
+  card.innerHTML=`
+   <h3>${escapeHtml(entry.name)}</h3>
+   <p class="subtitle">
+    ${escapeHtml(modules.find(m=>m.id===entry.type)?.name||'Kalkulation')}
+   </p>
+   <div class="bigprice">
+    ${money(entry.result.price)}
+   </div>
+   <p>Netto je ${escapeHtml(entry.result.unit)}</p>
+   <p>Gesamtgewinn: ${money(entry.result.profit)}</p>
+  `;
+
+  [
+   ['Bearbeiten',()=>openSaved(entry.id)],
+   ['Duplizieren',()=>openSaved(entry.id,true)],
+   ['Löschen',()=>deleteSaved(entry.id)]
+  ].forEach(([label,action])=>{
+
+   const btn=document.createElement('button');
+
+   btn.className='secondary';
+   btn.textContent=label;
+   btn.onclick=action;
+
+   card.appendChild(btn);
+  });
+
+  $('savedList').appendChild(card);
+ });
+}
+
+function openSaved(id,duplicate=false){
+
+ const entry=saved.find(x=>x.id===id);
+
+ if(!entry)return;
+
+ newCalc(entry.type);
+
+ currentId=duplicate?null:id;
+
+ fields.forEach(key=>{
+  if(entry.fields[key]!==undefined){
+   $(key).value=entry.fields[key];
+  }
+ });
+
+ if(duplicate){
+  $('calcName').value+=' – Kopie';
+ }
+
+ $('costs').innerHTML='';
+
+ entry.costs.forEach(c=>addCost(c.name,c.amount));
+
+ configureEditor();
+ calculate();
+ show('editor');
+}
+
+function deleteSaved(id){
+
+ if(!confirm('Kalkulation wirklich löschen?'))return;
+
+ saved=saved.filter(x=>x.id!==id);
+
+ localStorage.setItem('profitcalc_data',JSON.stringify(saved));
+
+ renderSaved();
+}
+
+function saveSettings(){
+
+ if(num('defaultMargin')>=100){
+  alert('Die Marge muss kleiner als 100 % sein.');
+  return;
+ }
+
+ settings={
+  labor:num('defaultLabor'),
+  margin:num('defaultMargin'),
+  vat:num('defaultVat')
+ };
+
+ localStorage.setItem(
+  'profitcalc_settings',JSON.stringify(settings)
+ );
+
+ alert('Einstellungen gespeichert.');
+}
+
+function backup(){
+
+ const blob=new Blob(
+  [JSON.stringify({saved,settings},null,2)],
+  {type:'application/json'}
+ );
+
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+
+ a.href=url;
+ a.download='ProfitCalc-Sicherung.json';
+ a.click();
+
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+async function restore(event){
+
+ const file=event.target.files[0];
+
+ if(!file)return;
+
+ try{
+
+  const data=JSON.parse(await file.text());
+
+  if(!Array.isArray(data.saved) ||
+   !data.saved.every(x=>
+    x.id && x.fields && x.result &&
+    Array.isArray(x.costs) &&
+    modules.some(m=>m.id===x.type)
+   )){
+   throw new Error('Ungültige Sicherung');
+  }
+
+  if(!confirm('Vorhandene Kalkulationen durch die Sicherung ersetzen?'))return;
+
+  saved=data.saved;
+
+  if(data.settings){
+   settings=data.settings;
+  }
+
+  localStorage.setItem(
+   'profitcalc_data',JSON.stringify(saved)
+  );
+
+  localStorage.setItem(
+   'profitcalc_settings',JSON.stringify(settings)
+  );
+
+  initSettings();
+
+  alert('Datensicherung wiederhergestellt.');
+
+  show('archive');
+
+ }catch(e){
+  alert('Die Sicherung konnte nicht geladen werden.');
+ }
+}
+
+function initSettings(){
+ $('defaultLabor').value=settings.labor;
+ $('defaultMargin').value=settings.margin;
+ $('defaultVat').value=settings.vat;
+}
+
+initSettings();
+dashboard();
+
+</script>
+
+</body>
+</html>
+

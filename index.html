@@ -1104,7 +1104,7 @@ async function exportPDF() {
 
     y += 5;
 
-    doc.querySelector;
+    
 
     document.querySelectorAll('#results .resultline')
         .forEach(row => {
@@ -1119,7 +1119,28 @@ async function exportPDF() {
 
     line('Gewinnmarge', num('margin') + ' %');
 
-    doc.save('ProfitCalc-' + name + '.pdf');
+   const filename = 'ProfitCalc-' + name + '.pdf';
+
+const file = new File(
+    [doc.output('blob')],
+    filename,
+    { type: 'application/pdf' }
+);
+
+if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+        await navigator.share({
+            files: [file],
+            title: 'ProfitCalc Pro'
+        });
+    } catch (error) {
+        if (error.name !== 'AbortError') {
+            doc.save(filename);
+        }
+    }
+} else {
+    doc.save(filename);
+}
 }
 window.addEventListener("load", updateImportSelect);
 </script>

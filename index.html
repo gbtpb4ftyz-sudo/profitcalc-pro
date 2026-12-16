@@ -1036,6 +1036,91 @@ function importCalculation() {
 
     select.value = "";
 }
+ function exportPDF() {
+    calculate();
+
+    if (!lastResult) {
+        alert("Bitte Eingaben prüfen.");
+        return;
+    }
+
+    if (!window.jspdf) {
+        alert("PDF-Bibliothek konnte nicht geladen werden.");
+        return;
+    }
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    const name = $('calcName').value || 'Kalkulation';
+    const date = new Date().toLocaleDateString('de-DE');
+
+    doc.setFillColor(22, 38, 32);
+    doc.rect(0, 0, 210, 38, 'F');
+
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(24);
+    doc.text('ProfitCalc Pro', 15, 17);
+
+    doc.setFontSize(11);
+    doc.text('Professionelle Preiskalkulation', 15, 27);
+
+    doc.setTextColor(30, 30, 30);
+
+    let y = 50;
+
+    function line(label, value) {
+        doc.setFontSize(10);
+
+        const lines = doc.splitTextToSize(label, 120);
+        const height = Math.max(9, lines.length * 5 + 4);
+
+        if (y + height > 280) {
+            doc.addPage();
+            y = 20;
+        }
+
+        doc.text(lines, 15, y);
+        doc.text(String(value), 195, y, {
+            align: 'right'
+        });
+
+        y += height;
+    }
+
+    line('Kalkulation', name);
+    line('Datum', date);
+    line('Menge', lastResult.quantity + ' ' + lastResult.unit);
+
+    y += 5;
+
+    doc.setFontSize(14);
+    doc.text('Kostenaufstellung', 15, y);
+    y += 10;
+
+    getCosts().forEach(cost => {
+        line(cost.name, money(cost.amount));
+    });
+
+    y += 5;
+
+    doc.querySelector;
+
+    document.querySelectorAll('#results .resultline')
+        .forEach(row => {
+            line(
+                row.querySelector('span').textContent,
+                row.querySelector('strong').textContent
+            );
+        });
+
+    line('Empfohlener Nettopreis',
+        money(lastResult.price) + ' / ' + lastResult.unit);
+
+    line('Gewinnmarge', num('margin') + ' %');
+
+    doc.save('ProfitCalc-' + name + '.pdf');
+}
 window.addEventListener("load", updateImportSelect);
 </script>
 <script>

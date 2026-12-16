@@ -1,1 +1,15 @@
 
+{
+  "id": "./",
+  "name": "ProfitCalc Pro",
+  "short_name": "ProfitCalc",
+  "description": "Professionelle Kosten-, Preis- und Gewinnkalkulation",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101b29",
+  "theme_color": "#101b29",
+  "lang": "de-DE"
+}
+

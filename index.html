@@ -803,7 +803,17 @@ if(currentType==='machine'){
   total-variableCost*quantity);
 
  const contribution=rentPrice-variableCost;
+const targetProfit=num('targetProfit');
 
+if($('targetProfit').value!==''){
+ rows.push(
+  ['Gewünschter Jahresgewinn',money(targetProfit)],
+  ['Benötigte Mieteinheiten pro Jahr',
+   contribution>0
+   ? Math.ceil((fixedCosts+targetProfit)/contribution)+' '+unit
+   : 'Nicht erreichbar']
+ );
+}
  rows.push(
   ['Jährliche Fixkosten',money(fixedCosts)],
   ['Deckungsbeitrag je '+unit,money(contribution)],

@@ -758,20 +758,30 @@ function calculate(){
   ['Kalkulatorischer Gesamtgewinn',money(profit)]
  );
 
+
  if($('marketPrice').value!==''){
 
   const actual=num('marketPrice');
   const actualProfit=actual*quantity-total;
+  const actualUnitProfit=actual-unitCost;
+  const actualGross=actual*(1+vat/100);
 
   rows.push(
-   ['Geplanter Preis netto',money(actual)],
-   ['Gewinn beim geplanten Preis',money(actualProfit)],
-   ['Tatsächliche Marge',
+   ['Eigener Preis netto',money(actual)],
+   ['Eigener Preis brutto',money(actualGross)],
+   ['Tatsächlicher Gewinn je '+unit,
+    money(actualUnitProfit)],
+   ['Tatsächlicher Gesamtumsatz',
+    money(actual*quantity)],
+   ['Tatsächlicher Gesamtgewinn',
+    money(actualProfit)],
+   ['Tatsächliche Gewinnmarge',
     actual>0?
     ((actual-unitCost)/actual*100).toFixed(1)+' %':
     'Nicht berechenbar']
   );
  }
+
 
  $('results').innerHTML=rows.map(r=>`
   <div class="resultline">

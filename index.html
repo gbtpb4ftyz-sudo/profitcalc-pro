@@ -782,7 +782,30 @@ function calculate(){
   );
  }
 
+if(currentType==='machine'){
 
+ const rentPrice=$('marketPrice').value!==''
+  ? num('marketPrice')
+  : price;
+
+ const riskFactor=1+num('risk')/100;
+
+ const variableCost=num('variable')*riskFactor;
+
+ const fixedCosts=Math.max(0,
+  total-variableCost*quantity);
+
+ const contribution=rentPrice-variableCost;
+
+ rows.push(
+  ['Jährliche Fixkosten',money(fixedCosts)],
+  ['Deckungsbeitrag je '+unit,money(contribution)],
+  ['Gewinnschwelle pro Jahr',
+   contribution>0
+   ? Math.ceil(fixedCosts/contribution)+' '+unit
+   : 'Nicht erreichbar']
+ );
+}
  if(currentType==='machine' && num('purchase')>0){
 
   const investment=num('purchase');

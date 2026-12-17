@@ -326,9 +326,14 @@ nav span{
   <input id="vat" type="number" min="0"
    value="19" oninput="calculate()">
 
-  <label>Eigener geplanter Nettoverkaufspreis je Einheit (€)</label>
-  <input id="marketPrice" type="number" min="0"
-   placeholder="Optional" oninput="calculate()">
+  
+<label id="marketPriceLabel">
+  Eigener Preis netto (€)
+</label>
+<input id="marketPrice" type="number" min="0"
+ step="0.01" placeholder="Optional"
+ oninput="calculate()">
+
 
  </div>
 

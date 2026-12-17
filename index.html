@@ -333,7 +333,13 @@ nav span{
 <input id="marketPrice" type="number" min="0"
  step="0.01" placeholder="Optional"
  oninput="calculate()">
-
+<div id="targetProfitBox" style="display:none">
+ <label>Gewünschter Jahresgewinn (€)</label>
+ <input id="targetProfit" type="number"
+  min="0" step="100"
+  placeholder="Optional"
+  oninput="calculate()">
+</div>
 
  </div>
 

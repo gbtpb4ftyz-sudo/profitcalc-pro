@@ -1,11 +1,13 @@
 
-const CACHE = "profitcalc-v1";
+const CACHE = "profitcalc-v2";
 
 const FILES = [
   "./",
   "./index.html",
-  "./manifest.json"
+  "./manifest.json",
+  "./icon-512.png"
 ];
+
 
 self.addEventListener("install", event => {
   event.waitUntil(

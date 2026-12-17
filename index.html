@@ -600,6 +600,11 @@ function configureEditor(){
 
  $('editorTitle').textContent=m.name;
 
+ $('marketPriceLabel').textContent =
+  currentType === 'machine'
+   ? 'Eigener Mietpreis je Einheit netto (€)'
+   : 'Eigener Verkaufspreis je Einheit netto (€)';
+
  $('machineFields').classList.toggle(
   'hidden',currentType!=='machine'
  );

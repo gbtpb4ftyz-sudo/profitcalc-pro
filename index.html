@@ -1065,6 +1065,15 @@ async function exportPDF() {
     doc.setFontSize(11);
     doc.text('Professionelle Preiskalkulation', 15, 27);
 
+    try {
+        const logo = new Image();
+        logo.src = './icon-512.png';
+        await logo.decode();
+        doc.addImage(logo, 'PNG', 172, 4, 30, 30);
+    } catch (error) {
+        console.warn('Logo konnte nicht geladen werden', error);
+    }
+
     doc.setTextColor(30, 30, 30);
 
     let y = 50;

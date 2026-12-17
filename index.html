@@ -783,6 +783,44 @@ function calculate(){
  }
 
 
+ if(currentType==='machine' && num('purchase')>0){
+
+  const investment=num('purchase');
+
+  const rentPrice=$('marketPrice').value!==''
+   ? num('marketPrice')
+   : price;
+
+  const annualSurplus=
+   rentPrice*quantity-total+depreciation+capital;
+
+  rows.push(
+   ['Jährlicher Überschuss zur Amortisation',
+    money(annualSurplus)]
+  );
+
+  if(annualSurplus>0){
+
+   const months=Math.ceil(
+    investment/annualSurplus*12
+   );
+
+   rows.push(
+    ['Amortisationsdauer',
+     Math.floor(months/12)+' J. '+
+     (months%12)+' Mon.'],
+    ['Benötigte Mieteinheiten',
+     Math.ceil(investment/annualSurplus*quantity)
+     +' '+unit]
+   );
+
+  }else{
+   rows.push(
+    ['Amortisation','Nicht erreichbar']
+   );
+  }
+ }
+
  $('results').innerHTML=rows.map(r=>`
   <div class="resultline">
    <span>${escapeHtml(r[0])}</span>

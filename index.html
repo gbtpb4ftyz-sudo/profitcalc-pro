@@ -605,7 +605,8 @@ function configureEditor(){
  const m=modules.find(x=>x.id===currentType);
 
  $('editorTitle').textContent=m.name;
-
+$('targetProfitBox').style.display =
+ currentType === 'machine' ? 'block' : 'none';
  $('marketPriceLabel').textContent =
   currentType === 'machine'
    ? 'Eigener Mietpreis je Einheit netto (€)'
